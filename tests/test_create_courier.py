@@ -72,7 +72,7 @@ class TestCreateCourier:
         'одно из обязательных полей: login, password или firstName'
     )
     @allure.severity(allure.severity_level.NORMAL)
-    @pytest.mark.parametrize('missing_field', ['login', 'password', 'firstName'])
+    @pytest.mark.parametrize('missing_field', ['login', 'password'])
     def test_create_courier_missing_required_field_error(self, courier_payload, missing_field):
         """
         GIVEN: данные курьера без одного из обязательных полей

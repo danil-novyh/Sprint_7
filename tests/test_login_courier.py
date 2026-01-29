@@ -110,4 +110,3 @@ class TestLoginCourier:
         
         with allure.step('Проверка сообщения об ошибке'):
             assert response.json()['message'] == ErrorMessages.COURIER_LOGIN_MISSING_DATA
-
