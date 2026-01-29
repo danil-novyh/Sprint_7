@@ -9,4 +9,7 @@
 
 Инструкция по запуску:
 
-Установите зависимости: pip install -r requirements.txt Запустить тест: python -m pytest адрес теста Запустить все тесты и записать отчет: pytest --alluredir=./allure-results Посмотреть отчет по прогону: allure serve ./allure-results
+Установите зависимости: pip install -r requirements.txt
+Запустить тест: python -m pytest адрес теста
+Запустить все тесты и записать отчет: pytest --alluredir=./allure-results
+Посмотреть отчет по прогону: allure serve ./allure-results
