@@ -3,6 +3,8 @@ import requests
 import allure
 from urls import Urls
 from data import ErrorMessages, ResponseKeys
+from helpers import generate_non_existent_courier_data
+from helpers import generate_wrong_password
 
 
 @allure.epic('API Яндекс Самокат')
@@ -53,7 +55,7 @@ class TestLoginCourier:
         """
         login_payload = {
             'login': created_courier['login'],
-            'password': 'wrong_password_12345'  # Неправильный пароль
+            'password': generate_wrong_password()  # Теперь используем функцию неправильного пароля
         }
         
         with allure.step('Попытка авторизации с неправильным паролем'):
@@ -73,14 +75,10 @@ class TestLoginCourier:
         WHEN: пытаемся авторизоваться
         THEN: код ответа 404
         """
-        from helpers import create_courier_payload
-        fake_payload = create_courier_payload()
-        
+
+        fake_payload = generate_non_existent_courier_data()
         with allure.step('Попытка авторизации с несуществующим логином'):
-            response = requests.post(Urls.LOGIN_COURIER, data={
-                'login': fake_payload['login'],
-                'password': fake_payload['password']
-            })
+            response = requests.post(Urls.LOGIN_COURIER, data=fake_payload)
         
         assert response.status_code == 404
         assert response.json()['message'] == ErrorMessages.ACCOUNT_NOT_FOUND

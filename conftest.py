@@ -19,13 +19,15 @@ def created_courier():
     
     with allure.step('Setup: Создание курьера для теста'):
         create_response = requests.post(Urls.CREATE_COURIER, data=payload)
-        assert create_response.status_code == 201, f"Не удалось создать курьера: {create_response.text}"
-    
+        if create_response.status_code != 201:
+            raise RuntimeError(f"Не удалось создать курьера: {create_response.text}")
     with allure.step('Setup: Получение ID курьера'):
         login_response = requests.post(Urls.LOGIN_COURIER, data={
             'login': payload['login'],
             'password': payload['password']
         })
+        if login_response.status_code != 200:
+            raise RuntimeError(f"Не удалось авторизовать курьера: {login_response.text}")
         courier_id = login_response.json()['id']
         payload['id'] = courier_id
     
@@ -39,29 +41,10 @@ def created_courier():
 def courier_payload():
     """
     Фикстура: только генерирует данные курьера (НЕ создает)
-    Удаляет курьера после теста, ЕСЛИ тест его создал
-    
-    Использование: для тестов создания курьера
-    
-    Returns:
-        dict: {'login': str, 'password': str, 'firstName': str}
     """
     payload = create_courier_payload()
     
     yield payload
-    
-    # Попытка удаления (если курьер был создан)
-    with allure.step('Teardown: Попытка удалить курьера (если был создан)'):
-        try:
-            login_response = requests.post(Urls.LOGIN_COURIER, data={
-                'login': payload['login'],
-                'password': payload['password']
-            })
-            if login_response.status_code == 200:
-                courier_id = login_response.json()['id']
-                requests.delete(f"{Urls.DELETE_COURIER}/{courier_id}")
-        except:
-            pass  # Курьер не был создан
 
 
 @pytest.fixture(scope='function')
@@ -85,10 +68,14 @@ def created_order():
             data=json.dumps(order_payload),
             headers={'Content-Type': 'application/json'}
         )
+        if response.status_code != 201:
+            raise RuntimeError(f"Не удалось создать заказ: {response.text}")            
         track_number = response.json()['track']
     
     with allure.step('Setup: Получение ID заказа'):
         get_response = requests.get(f"{Urls.GET_ORDER_BY_TRACK}?t={track_number}")
+        if get_response.status_code != 200:
+            raise RuntimeError(f"Не удалось получить заказ по треку: {get_response.text}")      
         order_id = get_response.json()['order']['id']
     
     yield {

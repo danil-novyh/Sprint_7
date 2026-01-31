@@ -52,3 +52,19 @@ def create_order_payload(color: list = None) -> dict:
         "color": color
     }
 
+
+def generate_non_existent_courier_data() -> dict:
+    """
+    Генерирует данные для несуществующего курьера (для негативных тестов)
+    """
+    return {
+        'login': fake_en.user_name() + str(fake_en.random_int(10000, 99999)),
+        'password': fake_en.password(length=10)
+    }
+
+
+def generate_wrong_password() -> str:
+    """
+    Генерирует неправильный пароль для негативных тестов авторизации
+    """
+    return fake_en.password(length=15) + '_wrong'
